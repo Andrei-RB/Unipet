@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>Gestão Clínica Veterinária</title>
+		<link rel="stylesheet" href="style.css" />
+	</head>
+	<body>
+		<header>
+			<h1>Gestão Clínica Veterinária</h1>
+		</header>
+
+		<main class="container">
+			<section id="sec-tutores" class="card">
+				<h2>Tutores</h2>
+				<form id="form-tutor">
+					<input type="hidden" name="id" />
+					<div class="row">
+						<label>Nome</label>
+						<input name="nome" required />
+					</div>
+					<div class="row">
+						<label>Telefone</label>
+						<input name="telefone" required />
+					</div>
+					<div class="row actions">
+						<button type="submit">Salvar Tutor</button>
+					</div>
+				</form>
+				<table id="lista-tutores">
+					<thead>
+						<tr><th>ID</th><th>Nome</th><th>Telefone</th><th>Ações</th></tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+			</section>
+
+			<section id="sec-pets" class="card">
+				<h2>Pets</h2>
+				<form id="form-pet">
+					<input type="hidden" name="id" />
+					<div class="row">
+						<label>Nome</label>
+						<input name="nome" required />
+					</div>
+					<div class="row">
+						<label>Espécie</label>
+						<input name="especie" required />
+					</div>
+					<div class="row">
+						<label>Raça</label>
+						<input name="raca" />
+					</div>
+					<div class="row">
+						<label>Tutor</label>
+						<select id="select-tutor-pet" name="tutor_id" required></select>
+					</div>
+					<div class="row actions">
+						<button type="submit">Salvar Pet</button>
+					</div>
+				</form>
+				<table id="lista-pets">
+					<thead>
+						<tr><th>ID</th><th>Nome</th><th>Espécie</th><th>Raça</th><th>Tutor ID</th><th>Ações</th></tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+			</section>
+
+			<section id="sec-consultas" class="card">
+				<h2>Consultas</h2>
+				<form id="form-consulta">
+					<input type="hidden" name="id" />
+					<div class="row">
+						<label>Data / Hora</label>
+						<input name="data_hora" type="datetime-local" required />
+					</div>
+					<div class="row">
+						<label>Veterinário</label>
+						<input name="veterinario" required />
+					</div>
+					<div class="row">
+						<label>Pet</label>
+						<select id="select-pet-consulta" name="pet_id" required></select>
+					</div>
+					<div class="row">
+						<label>Descrição</label>
+						<textarea name="descricao"></textarea>
+					</div>
+					<div class="row actions">
+						<button type="submit">Salvar Consulta</button>
+					</div>
+				</form>
+				<table id="lista-consultas">
+					<thead>
+						<tr><th>ID</th><th>Data Hora</th><th>Veterinário</th><th>Pet ID</th><th>Descrição</th><th>Ações</th></tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+			</section>
+		</main>
+
+		<script src="app.js"></script>
+	</body>
+</html>
+
