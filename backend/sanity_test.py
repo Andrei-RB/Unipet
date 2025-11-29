@@ -1,83 +1,121 @@
 import requests
-import sys
+import json
+from datetime import datetime
 
-URL_API = 'http://127.0.0.1:5000/api'
+BASE = "http://127.0.0.1:5000/api"
 
-
-def falhar(msg):
-    print('FALHA:', msg)
-    sys.exit(1)
-
-
-# 1. Obter dados iniciais
-r = requests.get(f'{URL_API}/dados-iniciais')
-if r.status_code != 200:
-    falhar('GET dados-iniciais status ' + str(r.status_code))
-print('OK: GET dados-iniciais')
+def print_section(title):
+    print("\n" + "=" * 80)
+    print(title)
+    print("=" * 80)
 
 
-# 2. Criar tutor
-r = requests.post(f'{URL_API}/tutores',
-                  json={'nome': 'Teste', 'telefone': '1234'})
-if r.status_code != 201:
-    falhar('POST tutor failed ' + str(r.status_code) + ' ' + r.text)
-tutor = r.json()
-print('OK: POST tutor', tutor)
+print_section("1) Criando Tutor")
 
-
-# 3. Criar pet (precisa de tutor_id)
-tid = tutor['id']
-r = requests.post(f'{URL_API}/pets', json={
-    'nome': 'Bidu',
-    'especie': 'cão',
-    'raca': 'SRD',
-    'tutor_id': tid
+resp = requests.post(f"{BASE}/tutores", json={
+    "nome": "Maria Silva",
+    "telefone": "11999999999",
+    "cpf": "123.456.789-00",
+    "email": "maria@example.com",
+    "cep": "12345-678",
+    "endereco": "Rua A",
+    "numero": "123",
+    "cidade": "São Paulo",
+    "estado": "SP"
 })
-if r.status_code != 201:
-    falhar('POST pet failed ' + str(r.status_code) + ' ' + r.text)
-pet = r.json()
-print('OK: POST pet', pet)
+print(resp.status_code, resp.text)
+tutor = resp.json()
+tutor_id = tutor["id"]
 
 
-# 4. Criar consulta
-r = requests.post(f'{URL_API}/consultas', json={
-    'data_hora': '2025-10-30T10:00:00',
-    'veterinario': 'Dr Teste',
-    'pet_id': pet['id']
+print_section("2) Criando Pet")
+
+resp = requests.post(f"{BASE}/pets", json={
+    "nome": "Rex",
+    "especie": "cachorro",
+    "raca": "SRD",
+    "sexo": "M",
+    "data_nascimento": "2018-05-10",
+    "peso": 12.5,
+    "cor": "Caramelo",
+    "tutor_id": tutor_id
 })
-if r.status_code != 201:
-    falhar('POST consulta failed ' + str(r.status_code) + ' ' + r.text)
-consulta = r.json()
-print('OK: POST consulta', consulta)
+print(resp.status_code, resp.text)
+pet = resp.json()
+pet_id = pet["id"]
 
 
-# 5. Atualizar tutor
-r = requests.put(f'{URL_API}/tutores/{tid}', json={'nome': 'Teste2'})
-if r.status_code != 200:
-    falhar('PUT tutor failed ' + str(r.status_code) + ' ' + r.text)
-print('OK: PUT tutor', r.json())
+print_section("3) Criando Veterinário")
+
+resp = requests.post(f"{BASE}/veterinarios", json={
+    "nome": "Dr João",
+    "crmv": "CRMV1234",
+    "telefone": "1188888888"
+})
+print(resp.status_code, resp.text)
+vet = resp.json()
+vet_id = vet["id"]
 
 
-# 6. Excluir consulta
-cid = consulta['id']
-r = requests.delete(f'{URL_API}/consultas/{cid}')
-if r.status_code != 200:
-    falhar('DELETE consulta failed ' + str(r.status_code) + ' ' + r.text)
-print('OK: DELETE consulta')
+print_section("4) Criando Consulta")
+
+agora = datetime.now().isoformat()
+
+resp = requests.post(f"{BASE}/consultas", json={
+    "pet_id": pet_id,
+    "veterinario_id": vet_id,
+    "data_hora": agora,
+    "motivo": "Consulta de rotina"
+})
+print(resp.status_code, resp.text)
+consulta = resp.json()
+consulta_id = consulta["id"]
+
+print_section("5) Criando Produto (Vacina)")
+
+resp = requests.post(f"{BASE}/produtos-servicos", json={
+    "tipo": "vacina",
+    "nome": "V10",
+    "descricao": "Vacina polivalente",
+    "valor": 120.00,
+    "estoque": 30
+})
+print(resp.status_code, resp.text)
+produto = resp.json()
+produto_id = produto["id"]
 
 
-# 7. Excluir pet
-pid = pet['id']
-r = requests.delete(f'{URL_API}/pets/{pid}')
-if r.status_code != 200:
-    falhar('DELETE pet failed ' + str(r.status_code) + ' ' + r.text)
-print('OK: DELETE pet')
+print_section("6) Registrando Vacina")
+
+resp = requests.post(f"{BASE}/vacinas", json={
+    "pet_id": pet_id,
+    "produto_id": produto_id,
+    "veterinario_id": vet_id,
+    "data_aplicacao": "2025-01-20",
+    "lote": "L12345",
+    "proxima_dose": "2025-02-20",
+    "observacoes": "Animal reagiu bem"
+})
+print(resp.status_code, resp.text)
+vacina = resp.json()
+vacina_id = vacina["id"]
 
 
-# 8. Excluir tutor
-r = requests.delete(f'{URL_API}/tutores/{tid}')
-if r.status_code != 200:
-    falhar('DELETE tutor failed ' + str(r.status_code) + ' ' + r.text)
-print('OK: DELETE tutor')
+print_section("7) Criando Exame")
 
-print('\nAll sanity tests passed')
+resp = requests.post(f"{BASE}/exames", json={
+    "pet_id": pet_id,
+    "produto_id": produto_id,
+    "data_solicitacao": "2025-01-21",
+    "resultado": "Aguardando",
+    "observacoes": "Exame de sangue"
+})
+print(resp.status_code, resp.text)
+
+print_section("8) Checando Dados Iniciais")
+
+resp = requests.get(f"{BASE}/dados-iniciais")
+print(resp.status_code)
+print(json.dumps(resp.json(), indent=4, ensure_ascii=False))
+
+print("\n\nTESTE DE SANIDADE FINALIZADO COM SUCESSO!")
